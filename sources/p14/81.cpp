@@ -5,28 +5,43 @@
 
 #include <bits/stdc++.h>
 
+struct Trie {
+    int cnt = 0;
+    std::array<int, 62> next{};
+};
+
+int getid(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'A' && c <= 'Z') return c - 'A' + 10;
+    return c - 'a' + 36;
+}
+
 int main() {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
     int n;
     std::cin >> n;
-    std::vector<std::string> words(n + 1);
+    std::vector<Trie> tries(1);
+    int ans = 0;
+
     for (int i = 1; i <= n; ++i) {
-        std::cin >> words[i];
-    }
-    std::sort(words.begin() + 1, words.end(), [](const std::string &a, const std::string &b){
-        return a.size() < b.size();
-    });
-    int max = 1;
-    std::vector<int> dp(n + 1, 1);
-    for (int i = 1; i <= n; ++i) {
-        for (int j = 1; j < i; ++j) {
-            if (words[i].find(words[j]) == 0) {
-                dp[i] = std::max(dp[i], dp[j] + 1);
+        std::string s;
+        std::cin >> s;
+        int p = 0;
+        int sum = 0;
+        for (char &c : s) {
+            int id = getid(c);
+            if (tries[p].next[id] == 0) {
+                tries[p].next[id] = tries.size();
+                tries.emplace_back();
             }
+            p = tries[p].next[id];
+            sum += tries[p].cnt;
         }
-        max = std::max(max, dp[i]);
+        tries[p].cnt++;
+        ans = std::max(ans, sum + tries[p].cnt);
     }
-    std::cout << max << std::endl;
+
+    std::cout << ans << std::endl;
     return 0;
 }
